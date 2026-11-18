@@ -28,7 +28,7 @@ npm run apitest   # API tests
 npm run uitest -- --headed
 ```
 ## To run specific scenario
-npm run uitest -- --grep "Purchase a product"
+npm run uitest -- --headed --grep "Purchase a product"
 npm run apitest -- --grep "Login with valid credentials"
 ```
 ## Run using tag

@@ -1,0 +1,14 @@
+{
+    "cucumberJump.projects": [
+        {
+            "name": "apiTest",
+            "featureGlob": "playwright/e2e/apiTest/**/*.feature",
+            "stepsGlob": "playwright/stepDefinitions/**/*.js"
+        },
+        {
+            "name": "ui",
+            "featureGlob": "playwright/e2e/ui/**/*.feature",
+            "stepsGlob": "playwright/stepDefinitions/**/*.js"
+        }
+    ]
+}
