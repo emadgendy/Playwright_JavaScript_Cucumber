@@ -11,28 +11,96 @@ const monitorData = require('../../fixtures/monitor.json');
 
 const { Given, When, Then } = createBdd(test);
 
+const pageObjects = { Login };
+
+function getPageElement(page, pagePath) {
+  const [pageName, elementName, ...extraParts] = pagePath.trim().split('.');
+  const PageObject = pageObjects[pageName];
+
+  if (!PageObject || !elementName || extraParts.length > 0) {
+    throw new Error(`Page element not found: ${pagePath}`);
+  }
+
+  const locator = new PageObject(page)[elementName];
+  if (!locator) {
+    throw new Error(`Page element not found: ${pagePath}`);
+  }
+  return locator;
+}
+
+async function clickPageElement(page, pagePath, elementType) {
+  const normalizedType = elementType.toLowerCase();
+  const elementName = pagePath.trim().split('.')[1];
+
+  if (!['button', 'link'].includes(normalizedType)) {
+    throw new Error(`Unsupported clickable element type: ${elementType}`);
+  }
+
+  if (!elementName || !elementName.toLowerCase().endsWith(normalizedType)) {
+    throw new Error(`Expected a ${normalizedType} element at ${pagePath}`);
+  }
+
+  const locator = getPageElement(page, pagePath);
+  if (typeof locator.click !== 'function') {
+    throw new Error(`Page element not found: ${pagePath}`);
+  }
+
+  await expect(locator).toBeVisible();
+  if (normalizedType === 'button') {
+    await expect(locator).toBeEnabled();
+  }
+  await locator.click();
+}
+
+async function enterPageElement(page, value, pagePath) {
+  const locator = getPageElement(page, pagePath);
+  if (typeof locator.fill !== 'function') {
+    throw new Error(`Page element does not accept text input: ${pagePath}`);
+  }
+
+  await expect(locator).toBeVisible();
+  await locator.fill(value);
+}
+
+async function login(page, username, password) {
+  const loginPage = new Login(page);
+  await clickPageElement(page, 'Login.loginLink', 'link');
+  await expect(loginPage.modal).toBeVisible();
+  await enterPageElement(page, username, 'Login.usernameInput');
+  await enterPageElement(page, password, 'Login.passwordInput');
+  await clickPageElement(page, 'Login.submitButton', 'button');
+}
+
+async function verifyLoggedInUser(page, successMessage) {
+  await expect(page.getByRole('link', { name: successMessage })).toBeVisible();
+}
+
 Given('I open the store home page', async ({ page }) => {
   await page.goto('/');
 });
 
+When('I click on {string} {word}', async ({ page }, pagePath, elementType) => {
+  await clickPageElement(page, pagePath, elementType);
+});
+
+When(/^I enter value (.+) in "([^"]+)"$/, async ({ page }, value, pagePath) => {
+  await enterPageElement(page, value, pagePath);
+});
+
 When('I log in with the configured account', async ({ page }) => {
-  const login = new Login(page);
-  await login.clickLogin();
-  await login.login(loginData.UserName, loginData.UserPassword);
+  await login(page, loginData.UserName, loginData.UserPassword);
 });
 
 Then('I should see the configured logged-in user', async ({ page }) => {
-  await new Login(page).verifyLoginSuccessMsg(loginData.loginmsg);
+  await verifyLoggedInUser(page, loginData.loginmsg);
 });
 
 When('I log in with the configured monitor account', async ({ page }) => {
-  const login = new Login(page);
-  await login.clickLogin();
-  await login.login(monitorData.UserName, monitorData.UserPassword);
+  await login(page, monitorData.UserName, monitorData.UserPassword);
 });
 
 Then('the configured monitor names and prices should be displayed', async ({ page }) => {
-  await new Login(page).verifyLoginSuccessMsg(monitorData.loginmsg);
+  await verifyLoggedInUser(page, monitorData.loginmsg);
   await new Monitor(page).isMonitorDisplayed(monitorData);
 });
 
@@ -43,13 +111,11 @@ When('I create a fresh account and log in for the product purchase', async ({ pa
   uiState.signupMessage = await signup.submit(uiState.username, productData.UserPassword);
   expect(uiState.signupMessage).toBe('Sign up successful.');
 
-  const login = new Login(page);
-  await login.clickLogin();
-  await login.login(uiState.username, productData.UserPassword);
+  await login(page, uiState.username, productData.UserPassword);
 });
 
 Then('I should see the configured product account logged in', async ({ page, uiState }) => {
-  await new Login(page).verifyLoginSuccessMsg(`Welcome ${uiState.username}`);
+  await verifyLoggedInUser(page, `Welcome ${uiState.username}`);
 });
 
 When('I add the configured product to the cart', async ({ page }) => {

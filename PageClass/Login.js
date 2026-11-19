@@ -1,23 +1,15 @@
-const { expect } = require('@playwright/test');
-
 class Login {
   constructor(page) {
-    this.page = page;
-  }
 
-  async clickLogin() {
-    await this.page.getByRole('link', { name: 'Log in' }).click();
-    await expect(this.page.locator('#logInModal')).toBeVisible();
-  }
+    this.loginLink = page.getByRole('link', { name: 'Log in' });
 
-  async login(username, password) {
-    await this.page.locator('#loginusername').fill(username);
-    await this.page.locator('#loginpassword').fill(password);
-    await this.page.locator('#logInModal button').getByText('Log in', { exact: true }).click();
-  }
+    this.modal = page.locator('#logInModal');
 
-  async verifyLoginSuccessMsg(successMsg) {
-    await expect(this.page.getByRole('link', { name: successMsg })).toBeVisible();
+    this.usernameInput = page.locator('#loginusername');
+
+    this.passwordInput = page.locator('#loginpassword');
+
+    this.submitButton = page.locator('#logInModal button').getByText('Log in', { exact: true });
   }
 }
 
