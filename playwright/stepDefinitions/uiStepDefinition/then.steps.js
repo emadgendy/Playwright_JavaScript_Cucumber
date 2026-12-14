@@ -5,6 +5,7 @@ const Login = require('../../../PageClass/Login');
 const Monitor = require('../../../PageClass/Monitor');
 const {
   expect,
+  getPageElement,
   loginData,
   monitorData,
   productData,
@@ -14,6 +15,50 @@ const {
 } = require('../../../support/ui.helpers');
 
 const { Then } = createBdd(test);
+
+Then(/^I see "([^"]*)" (element|button|link) is (present|not present|visible|not visible|enabled|not enabled)$/, async ({ page },elementPath,type,state,) => {
+  const locator = getPageElement(page, elementPath);
+  switch (state) {
+    case 'present':
+      await expect(locator).toHaveCount(1);
+      break;
+    case 'not present':
+      await expect(locator).toHaveCount(0);
+      break;
+    case 'visible':
+      await expect(locator).toBeVisible();
+      break;
+    case 'not visible':
+      await expect(locator).not.toBeVisible();
+      break;
+    case 'enabled':
+      await expect(locator).toBeEnabled();
+      break;
+    case 'not enabled':
+      await expect(locator).toBeDisabled();
+      break;
+    default:
+      throw new Error(`Unsupported element state: ${state}`);
+  }
+});
+
+Then(/^I see url (contains|equals) "([^"]*)"$/, async ({ page }, condition, expected) => {
+    const url = page.url();
+
+    switch (condition) {
+      case 'contains':
+        expect(url).toContain(expected);
+        break;
+
+      case 'equals':
+        expect(url).toBe(expected);
+        break;
+
+      default:
+        throw new Error(`Unsupported URL condition: ${condition}`);
+    }
+  }
+);
 
 Then('I should see the configured logged-in user', async ({ page }) => {
   await verifyLoggedInUser(page, loginData.loginmsg);

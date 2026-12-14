@@ -65,6 +65,24 @@ async function clickPageElement(page, pagePath, elementType, uiState = {}) {
     return;
   }
 
+  const requestPath = {
+    'Monitor.category': '/bycat',
+    'AddProduct.category': '/bycat',
+    'AddProduct.product': '/view',
+  }[normalizedPath];
+  if (requestPath) {
+    const responsePromise = page.waitForResponse((response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.endsWith(requestPath),
+    );
+    await locator.click();
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Page data request to ${requestPath} failed with status ${response.status()}`);
+    }
+    return;
+  }
+
   if (normalizedPath === 'SignUp.form' || normalizedPath === 'AddProduct.addToCart') {
     const messagePromise = waitForDialogMessage(page);
     await locator.click();

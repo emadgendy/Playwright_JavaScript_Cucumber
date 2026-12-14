@@ -4,4 +4,3 @@ playwright-report/
 test-results/
 logs/
 .features-gen/
-.features-gen-cypress/

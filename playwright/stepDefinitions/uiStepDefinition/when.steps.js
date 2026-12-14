@@ -25,6 +25,31 @@ When(/^I enter value (.+) in "([^"]+)"$/, async ({ page }, value, pagePath) => {
   await enterPageElement(page, value, pagePath);
 });
 
+// If the dropdown is a native <select> element, you can use the following step definition to select an option
+When(
+  /^I select (text|value) "([^"]*)" from "([^"]*)" dropdown$/,
+  async ({ page }, type, option, elementPath) => {
+    const dropdown = getPageElement(page, elementPath);
+
+    if (type === 'text') {
+      await dropdown.selectOption({ label: option });
+    } else {
+      await dropdown.selectOption({ value: option });
+    }
+  }
+);
+
+// If the dropdown is not a native <select> element, you can use the following step definition to select an option by clicking on it
+When(
+  /^I select "([^"]*)" from "([^"]*)" dropdown$/,
+  async ({ page }, option, elementPath) => {
+    const dropdown = getPageElement(page, elementPath);
+
+    await dropdown.click();
+    await page.getByText(option, { exact: true }).click();
+  }
+);
+
 When('I log in with the configured account', async ({ page }) => {
   await login(page, loginData.UserName, loginData.UserPassword);
 });
