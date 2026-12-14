@@ -40,19 +40,21 @@ Then('the sign-up message should be {string}', async ({ uiState }, message) => {
   expect(uiState.message).toContain(message);
 });
 
-Then('I see {string} text to equal {string}', async ({ page, uiState }, pagePath, expected) => {
+Then(/^I see "([^"]+)" text to (equal|contain) "([^"]*)"$/, async (
+  { page, uiState },
+  pagePath,
+  matcher,
+  expected,
+) => {
   const actual = getPageText(page, pagePath, uiState);
   if (typeof actual === 'string') {
-    expect(actual).toBe(expected);
-  } else {
+    if (matcher === 'equal') {
+      expect(actual).toBe(expected);
+    } else {
+      expect(actual).toContain(expected);
+    }
+  } else if (matcher === 'equal') {
     await expect(actual).toHaveText(expected);
-  }
-});
-
-Then('I see {string} text to contain {string}', async ({ page, uiState }, pagePath, expected) => {
-  const actual = getPageText(page, pagePath, uiState);
-  if (typeof actual === 'string') {
-    expect(actual).toContain(expected);
   } else if (pagePath.trim() === 'Login.welcomemsg') {
     await expect(actual).toContainText(expected, { timeout: 30000 });
   } else {
