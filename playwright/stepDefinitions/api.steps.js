@@ -1,8 +1,8 @@
 const { expect } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { test } = require('../../support/bddTest.steps');
-const apiConfig = require('../../testData/api-config.json');
-const testCredentials = require('../../testData/loginuser.json');
+const apiConfig = require('../../support/testData/api-config.json');
+const testCredentials = require('../../support/testData/loginuser.json');
 const { login, apiRequest } = require('../../support/apiUtils');
 const apiEmail = process.env.API_EMAIL || testCredentials.email;
 const apiPassword = process.env.API_PASSWORD || testCredentials.password;

@@ -3,10 +3,13 @@ const { test } = require('../../../support/bddTest.steps');
 const {
   AddProduct,
   expect,
+  getPageElement,
+  getPageText,
   Monitor,
   loginData,
   monitorData,
   productData,
+  recordUiPerformance,
   verifyLoggedInUser,
 } = require('../../../support/ui.helpers');
 
@@ -30,9 +33,33 @@ Then('I complete the configured purchase', async ({ page }) => {
 });
 
 Then('I should be logged out', async ({ page }) => {
-  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  await expect(getPageElement(page, 'Login.loginLink')).toBeVisible();
 });
 
 Then('the sign-up message should be {string}', async ({ uiState }, message) => {
   expect(uiState.message).toContain(message);
+});
+
+Then('I see {string} text to equal {string}', async ({ page, uiState }, pagePath, expected) => {
+  const actual = getPageText(page, pagePath, uiState);
+  if (typeof actual === 'string') {
+    expect(actual).toBe(expected);
+  } else {
+    await expect(actual).toHaveText(expected);
+  }
+});
+
+Then('I see {string} text to contain {string}', async ({ page, uiState }, pagePath, expected) => {
+  const actual = getPageText(page, pagePath, uiState);
+  if (typeof actual === 'string') {
+    expect(actual).toContain(expected);
+  } else if (pagePath.trim() === 'Login.welcomemsg') {
+    await expect(actual).toContainText(expected, { timeout: 30000 });
+  } else {
+    await expect(actual).toContainText(expected);
+  }
+});
+
+Then('I record UI performance for {string}', async ({ page }, name) => {
+  await recordUiPerformance(page, name);
 });

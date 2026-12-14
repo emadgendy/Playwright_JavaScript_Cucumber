@@ -1,4 +1,4 @@
-const apiConfig = require('../testData/api-config.json');
+const apiConfig = require('./testData/api-config.json');
 
 const apiBaseUrl = process.env.API_BASE_URL || apiConfig.baseUrl;
 const apiTimeout = 60000;
