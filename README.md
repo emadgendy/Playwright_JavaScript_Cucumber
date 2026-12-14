@@ -24,6 +24,13 @@ npm test          # all Playwright tests
 npm run uitest    # browser UI tests
 npm run apitest   # API tests
 ```
+
+Run all tests only in Microsoft Edge:
+
+```bash
+npm test -- --project=edge
+```
+
 ## Run in headed mode
 npm run uitest -- --headed
 ```
@@ -42,7 +49,7 @@ Playwright's HTML report is written to `playwright-report/`; failure screenshots
 ## Configuration
 
 - `UI_BASE_URL` overrides the default UI URL (`https://www.demoblaze.com/`).
-- `API_BASE_URL` overrides the API base URL configured in `tests/fixtures/api-config.json`.
-- API checks use the test credentials and revoked token from `fixtures/loginuser.json` by default. Set `API_EMAIL`, `API_PASSWORD`, or `API_REVOKED_TOKEN` to override them.
+- `API_BASE_URL` overrides the API base URL configured in `testData/api-config.json`.
+- API checks use the test credentials and revoked token from `testData/loginuser.json` by default. Set `API_EMAIL`, `API_PASSWORD`, or `API_REVOKED_TOKEN` to override them.
 
 Gherkin features use `.feature` files. API scenarios run with `npm run apitest`; generated Playwright specs are written to `.features-gen/`.
