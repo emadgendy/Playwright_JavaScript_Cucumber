@@ -1,6 +1,6 @@
 # Playwright Automation Framework
 
-This project uses [Playwright Test](https://playwright.dev/docs/intro) with [Gherkin](https://cucumber.io/docs/gherkin/) scenarios powered by `playwright-bdd`. API scenarios are under `playwright/e2e/apiTest/` and use step definitions in `playwright/stepDefinitions/api.steps.js`.
+This project uses [Playwright Test](https://playwright.dev/docs/intro) with [Gherkin](https://cucumber.io/docs/gherkin/) scenarios powered by `playwright-bdd`. API scenarios are under `playwright/e2e/apiTest/` and use step definitions in `playwright/stepDefinitions/apiStepDefinition/`.
 
 ## Setup
 
@@ -47,7 +47,7 @@ npm test -- --grep @api
 
 The test scripts generate Playwright specs from the `.feature` files before running them.
 
-Playwright's HTML report is written to `playwright-report/`; failure screenshots and traces are written to `test-results/`.
+Playwright's standard HTML report is written to `playwright-report/`; accessibility runs write a separate HTML report to `accessibility-report/`. Failure screenshots and traces are written to `test-results/`.
 
 ## Configuration
 
@@ -57,4 +57,4 @@ Playwright's HTML report is written to `playwright-report/`; failure screenshots
 
 Gherkin features use `.feature` files. API scenarios run with `npm run apitest`; generated Playwright specs are written to `.features-gen/`.
 
-The accessibility scenario scans the home page with axe-core against WCAG 2.0, 2.1, and 2.2 A/AA rules. It reports violations and fails when any are found.
+The accessibility scenario scans the home page with axe-core against WCAG 2.0, 2.1, and 2.2 A/AA rules. Reusable scan, assertion, and violation-formatting helpers are in `support/accessibility.helpers.js`; detected violations fail the scenario.

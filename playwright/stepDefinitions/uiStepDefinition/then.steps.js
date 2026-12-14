@@ -1,5 +1,4 @@
 const { createBdd } = require('playwright-bdd');
-const AxeBuilder = require('@axe-core/playwright').default;
 const { test } = require('../../../support/bddTest.steps');
 const AddProduct = require('../../../PageClass/AddProduct');
 const Login = require('../../../PageClass/Login');
@@ -97,24 +96,4 @@ Then(/^I see "([^"]+)" text to (equal|contain) "([^"]*)"$/, async (
 
 Then('I record UI performance for {string}', async ({ page }, name) => {
   await recordUiPerformance(page, name);
-});
-
-Then('the page should have no accessibility violations', async ({ page }) => {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
-    .analyze();
-
-  const report = violations
-    .map(({ id, impact, help, nodes }) => {
-      const affectedNodes = nodes
-        .slice(0, 5)
-        .map((node) => `  - ${node.target.join(', ')}`)
-        .join('\n');
-      const remainingCount = nodes.length - 5;
-      const remaining = remainingCount > 0 ? `\n  - and ${remainingCount} more` : '';
-      return `${id} (${impact}): ${help} (${nodes.length} affected)\n${affectedNodes}${remaining}`;
-    })
-    .join('\n');
-
-  expect(violations, report || 'Accessibility violations found').toHaveLength(0);
 });
