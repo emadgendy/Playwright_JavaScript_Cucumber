@@ -16,9 +16,10 @@ const { log } = require('../../../support/logger');
 
 const { When } = createBdd(test);
 
-When('I click on {string} {word}', async ({ page, uiState }, pagePath, elementType) => {
-  await clickPageElement(page, pagePath, elementType, uiState);
-});
+When(/^I click on "([^"]+)" (button|link|element)$/, async ({ page, uiState }, locatorPath, type) => {
+    await clickPageElement(page, locatorPath, type, uiState);
+  }
+);
 
 When(/^I enter value (.+) in "([^"]+)"$/, async ({ page }, value, pagePath) => {
   await enterPageElement(page, value, pagePath);
@@ -74,13 +75,13 @@ When('the cart request completes', async ({ uiState }) => {
 });
 
 When('I log the order details', async ({ page }) => {
-  const orderDetails = await new AddProduct(page).orderDetails.innerText();
+  const orderDetails = await new AddProduct(page, productData).orderDetails.innerText();
   const sanitizedDetails = orderDetails.replace(/(Card Number:\s*)[^\r\n]+/i, '$1[redacted]');
   await log('application', `Order details: ${sanitizedDetails}`);
 });
 
 When('I add the configured product to the cart', async ({ page }) => {
-  await new AddProduct(page).addProduct(productData);
+  await new AddProduct(page, productData).addProduct(productData);
 });
 
 When('I sign up with a new account', async ({ page, uiState }) => {
