@@ -1,12 +1,12 @@
 const { createBdd } = require('playwright-bdd');
 const { test } = require('../../../support/bddTest.steps');
+const AddProduct = require('../../../PageClass/AddProduct');
+const Login = require('../../../PageClass/Login');
+const SignUp = require('../../../PageClass/SignUp');
 const {
-  AddProduct,
   expect,
-  SignUp,
   clickPageElement,
   enterPageElement,
-  getPageElement,
   login,
   loginData,
   monitorData,
@@ -35,16 +35,17 @@ When('I log in with the configured monitor account', async ({ page }) => {
 When('I enter a unique signup username and registered password', async ({ page, uiState }) => {
   uiState.username = `Playwright${Date.now()}`;
   uiState.password = loginData.UserPassword;
-  await getPageElement(page, 'SignUp.usernameInput').fill(uiState.username);
-  await getPageElement(page, 'SignUp.passwordInput').fill(uiState.password);
+  const signUpPage = new SignUp(page);
+  await signUpPage.usernameInput.fill(uiState.username);
+  await signUpPage.passwordInput.fill(uiState.password);
 });
 
 When('I enter the registered account credentials', async ({ page, uiState }) => {
   if (!uiState.username || !uiState.password) {
     throw new Error('Registered account credentials have not been entered');
   }
-  const usernameInput = getPageElement(page, 'Login.usernameInput');
-  const passwordInput = getPageElement(page, 'Login.passwordInput');
+  const loginPage = new Login(page);
+  const { usernameInput, passwordInput } = loginPage;
   await usernameInput.fill(uiState.username);
   await passwordInput.fill(uiState.password);
   await expect(usernameInput).toHaveValue(uiState.username);
@@ -73,7 +74,7 @@ When('the cart request completes', async ({ uiState }) => {
 });
 
 When('I log the order details', async ({ page }) => {
-  const orderDetails = await getPageElement(page, 'AddProduct.orderDetails').innerText();
+  const orderDetails = await new AddProduct(page).orderDetails.innerText();
   const sanitizedDetails = orderDetails.replace(/(Card Number:\s*)[^\r\n]+/i, '$1[redacted]');
   await log('application', `Order details: ${sanitizedDetails}`);
 });

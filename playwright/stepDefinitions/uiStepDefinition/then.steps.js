@@ -1,16 +1,16 @@
 const { createBdd } = require('playwright-bdd');
 const { test } = require('../../../support/bddTest.steps');
+const AddProduct = require('../../../PageClass/AddProduct');
+const Login = require('../../../PageClass/Login');
+const Monitor = require('../../../PageClass/Monitor');
 const {
-  AddProduct,
   expect,
-  getPageElement,
-  getPageText,
-  Monitor,
   loginData,
   monitorData,
   productData,
   recordUiPerformance,
   verifyLoggedInUser,
+  verifyPageText,
 } = require('../../../support/ui.helpers');
 
 const { Then } = createBdd(test);
@@ -33,7 +33,7 @@ Then('I complete the configured purchase', async ({ page }) => {
 });
 
 Then('I should be logged out', async ({ page }) => {
-  await expect(getPageElement(page, 'Login.loginLink')).toBeVisible();
+  await expect(new Login(page).loginLink).toBeVisible();
 });
 
 Then('the sign-up message should be {string}', async ({ uiState }, message) => {
@@ -46,20 +46,7 @@ Then(/^I see "([^"]+)" text to (equal|contain) "([^"]*)"$/, async (
   matcher,
   expected,
 ) => {
-  const actual = getPageText(page, pagePath, uiState);
-  if (typeof actual === 'string') {
-    if (matcher === 'equal') {
-      expect(actual).toBe(expected);
-    } else {
-      expect(actual).toContain(expected);
-    }
-  } else if (matcher === 'equal') {
-    await expect(actual).toHaveText(expected);
-  } else if (pagePath.trim() === 'Login.welcomemsg') {
-    await expect(actual).toContainText(expected, { timeout: 30000 });
-  } else {
-    await expect(actual).toContainText(expected);
-  }
+  await verifyPageText(page, pagePath, matcher, expected, uiState);
 });
 
 Then('I record UI performance for {string}', async ({ page }, name) => {
