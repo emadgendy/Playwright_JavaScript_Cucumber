@@ -23,6 +23,7 @@ npx playwright install --with-deps chromium
 npm test          # all Playwright tests
 npm run uitest    # browser UI tests
 npm run apitest   # API tests
+npm run accessibilitytest # WCAG accessibility checks
 ```
 
 Run all tests only in Microsoft Edge:
@@ -55,3 +56,5 @@ Playwright's HTML report is written to `playwright-report/`; failure screenshots
 - API checks use the test credentials and revoked token from `testData/loginuser.json` by default. Set `API_EMAIL`, `API_PASSWORD`, or `API_REVOKED_TOKEN` to override them.
 
 Gherkin features use `.feature` files. API scenarios run with `npm run apitest`; generated Playwright specs are written to `.features-gen/`.
+
+The accessibility scenario scans the home page with axe-core against WCAG 2.0, 2.1, and 2.2 A/AA rules. It reports violations and fails when any are found.
